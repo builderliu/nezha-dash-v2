@@ -12,6 +12,7 @@ import { NetworkChart } from "@/features/server-detail/NetworkChart";
 import { PeriodSelector } from "@/features/server-detail/PeriodSelector";
 import { ProcessChart } from "@/features/server-detail/ProcessChart";
 import { projectRealtimeSeries } from "@/features/server-detail/realtime-series";
+import { TemperatureChart } from "@/features/server-detail/TemperatureChart";
 import { useLoginUser } from "@/hooks/use-login-user";
 import type { ChartPeriod } from "@/hooks/use-metric-history";
 import { useWebSocketContext } from "@/hooks/use-websocket-context";
@@ -168,6 +169,21 @@ export default function ServerDetailChart({
 						period={selectedPeriod}
 					/>
 				</LocalErrorBoundary>
+				{server.state.temperatures?.length > 0 && (
+					<LocalErrorBoundary
+						title={t("serverDetail.temperature", {
+							defaultValue: "Temperature",
+						})}
+						resetKey={chartResetKey}
+					>
+						<TemperatureChart
+							now={nezhaWsData.now}
+							data={server}
+							series={series}
+							period={selectedPeriod}
+						/>
+					</LocalErrorBoundary>
+				)}
 				<LocalErrorBoundary
 					title={t("serverOverview.network")}
 					resetKey={chartResetKey}

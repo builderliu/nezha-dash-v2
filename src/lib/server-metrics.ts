@@ -6,10 +6,19 @@ export function selectServerMetrics(now: number, serverInfo: NezhaServer) {
 	const lastActiveTime = serverInfo.last_active.startsWith("000")
 		? 0
 		: new Date(serverInfo.last_active).getTime();
+	// Dashboard TSDB stores the highest sensor temperature reported by the agent.
+	const maxTemperature = (serverInfo.state.temperatures ?? []).reduce(
+		(max, sensor) =>
+			Number.isFinite(sensor.Temperature) && sensor.Temperature > max
+				? sensor.Temperature
+				: max,
+		-Number.POSITIVE_INFINITY,
+	);
 	return {
 		...serverInfo,
 		cpu: serverInfo.state.cpu || 0,
 		gpu: serverInfo.state.gpu || [],
+		temperature: Number.isFinite(maxTemperature) ? maxTemperature : null,
 		process: serverInfo.state.process_count || 0,
 		up: serverInfo.state.net_out_speed / 1024 / 1024 || 0,
 		down: serverInfo.state.net_in_speed / 1024 / 1024 || 0,

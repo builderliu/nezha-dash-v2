@@ -13,6 +13,11 @@ export type processChartData = {
 	process: number;
 };
 
+export type temperatureChartData = {
+	timeStamp: string;
+	temperature: number;
+};
+
 export type diskChartData = {
 	timeStamp: string;
 	disk: number;

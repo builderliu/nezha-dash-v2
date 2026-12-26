@@ -511,6 +511,47 @@ describe("ServerDetailChart", () => {
 		}
 	});
 
+	it("renders the temperature chart from sensors and fetches historical temperature", async () => {
+		const user = userEvent.setup();
+		seedWebSocketData();
+		const payload = detailChartMocks.lastData;
+		if (!payload) throw new Error("Expected seeded websocket payload");
+		payload.servers[0].state.temperatures = [
+			{ Name: "Core #1", Temperature: 55.5 },
+			{ Name: "Core #2", Temperature: 97.25 },
+		];
+		Object.defineProperty(document, "cookie", {
+			configurable: true,
+			value: "session=1",
+		});
+		detailChartMocks.fetchLoginUser.mockResolvedValue(loginResponse());
+		detailChartMocks.fetchServerMetrics.mockImplementation(
+			(_serverId: number, metric: string) =>
+				Promise.resolve(metricsResponse(metric)),
+		);
+
+		renderWithQuery(<ServerDetailChart server_id="7" />);
+
+		expect(screen.getByText("serverDetail.temperature")).toBeInTheDocument();
+		expect(screen.getByText("97.3 °C")).toBeInTheDocument();
+		expect(chartSeries("temperature").slice(-1)[0]).toEqual({
+			timeStamp: String(payload.now),
+			temperature: 97.25,
+		});
+
+		await user.click(screen.getByText("serverDetailChart.period1d"));
+
+		await waitFor(() => {
+			expect(detailChartMocks.fetchServerMetrics).toHaveBeenCalledWith(
+				7,
+				"temperature",
+				"1d",
+				expect.objectContaining({ signal: expect.any(AbortSignal) }),
+			);
+		});
+		expect(chartSeries("temperature")).toHaveLength(3);
+	});
+
 	it("accepts successful empty historical series", async () => {
 		seedWebSocketData();
 		detailChartMocks.fetchServerMetrics.mockResolvedValue({

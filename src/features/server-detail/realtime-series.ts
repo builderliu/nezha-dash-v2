@@ -8,6 +8,7 @@ import type {
 	memChartData,
 	networkChartData,
 	processChartData,
+	temperatureChartData,
 } from "./chart-types";
 
 export type RealtimeSeries = {
@@ -16,6 +17,7 @@ export type RealtimeSeries = {
 	mem: memChartData[];
 	disk: diskChartData[];
 	process: processChartData[];
+	temperature: temperatureChartData[];
 	network: networkChartData[];
 	connect: connectChartData[];
 };
@@ -45,16 +47,30 @@ export function projectRealtimeSeries(
 		mem: [],
 		disk: [],
 		process: [],
+		temperature: [],
 		network: [],
 		connect: [],
 	};
 	for (const frame of ordered) {
 		const server = frame.servers.find((server) => server.id === serverId);
 		if (!server) continue;
-		const { cpu, gpu, mem, swap, disk, process, up, down, tcp, udp } =
-			selectServerMetrics(frame.now, server);
+		const {
+			cpu,
+			gpu,
+			mem,
+			swap,
+			disk,
+			process,
+			temperature,
+			up,
+			down,
+			tcp,
+			udp,
+		} = selectServerMetrics(frame.now, server);
 		const timeStamp = String(frame.now);
 		series.cpu.push({ timeStamp, cpu });
+		if (temperature !== null)
+			series.temperature.push({ timeStamp, temperature });
 		gpu.forEach((value, index) => {
 			if (!Number.isFinite(value)) return;
 			series.gpu[index] ??= [];
