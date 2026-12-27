@@ -44,6 +44,7 @@ export interface NezhaServerStatus {
 	udp_conn_count: number;
 	process_count: number;
 	temperatures: temperature[];
+	powers?: power[];
 	gpu: number[];
 	// Per-card figures; index-aligned with host.gpu. Absent on older agents.
 	gpus?: {
@@ -56,6 +57,11 @@ export interface NezhaServerStatus {
 interface temperature {
 	Name: string;
 	Temperature: number;
+}
+
+interface power {
+	Name: string;
+	Power: number;
 }
 
 export interface ServerGroupResponse {
@@ -185,6 +191,7 @@ export type MetricType =
 	| "udp_conn"
 	| "process_count"
 	| "temperature"
+	| "power"
 	| "uptime"
 	| "gpu";
 

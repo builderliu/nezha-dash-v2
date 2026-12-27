@@ -35,6 +35,7 @@ const baseState: NezhaServer["state"] = {
 	udp_conn_count: 4,
 	process_count: 88,
 	temperatures: [],
+	powers: [],
 	gpu: [],
 };
 

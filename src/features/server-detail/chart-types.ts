@@ -18,6 +18,11 @@ export type temperatureChartData = {
 	temperature: number;
 };
 
+export type powerChartData = {
+	timeStamp: string;
+	power: number;
+};
+
 export type diskChartData = {
 	timeStamp: string;
 	disk: number;

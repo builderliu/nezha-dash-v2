@@ -552,6 +552,47 @@ describe("ServerDetailChart", () => {
 		expect(chartSeries("temperature")).toHaveLength(3);
 	});
 
+	it("renders the power chart from sensors and fetches historical power", async () => {
+		const user = userEvent.setup();
+		seedWebSocketData();
+		const payload = detailChartMocks.lastData;
+		if (!payload) throw new Error("Expected seeded websocket payload");
+		payload.servers[0].state.powers = [
+			{ Name: "CPU Cores", Power: 23.9 },
+			{ Name: "CPU Package", Power: 54.5 },
+		];
+		Object.defineProperty(document, "cookie", {
+			configurable: true,
+			value: "session=1",
+		});
+		detailChartMocks.fetchLoginUser.mockResolvedValue(loginResponse());
+		detailChartMocks.fetchServerMetrics.mockImplementation(
+			(_serverId: number, metric: string) =>
+				Promise.resolve(metricsResponse(metric)),
+		);
+
+		renderWithQuery(<ServerDetailChart server_id="7" />);
+
+		expect(screen.getByText("serverDetail.power")).toBeInTheDocument();
+		expect(screen.getByText("54.5 W")).toBeInTheDocument();
+		expect(chartSeries("power").slice(-1)[0]).toEqual({
+			timeStamp: String(payload.now),
+			power: 54.5,
+		});
+
+		await user.click(screen.getByText("serverDetailChart.period1d"));
+
+		await waitFor(() => {
+			expect(detailChartMocks.fetchServerMetrics).toHaveBeenCalledWith(
+				7,
+				"power",
+				"1d",
+				expect.objectContaining({ signal: expect.any(AbortSignal) }),
+			);
+		});
+		expect(chartSeries("power")).toHaveLength(3);
+	});
+
 	it("accepts successful empty historical series", async () => {
 		seedWebSocketData();
 		detailChartMocks.fetchServerMetrics.mockResolvedValue({

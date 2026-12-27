@@ -14,11 +14,18 @@ export function selectServerMetrics(now: number, serverInfo: NezhaServer) {
 				: max,
 		-Number.POSITIVE_INFINITY,
 	);
+	// Dashboard TSDB stores the highest sensor power reported by the agent.
+	const maxPower = (serverInfo.state.powers ?? []).reduce(
+		(max, sensor) =>
+			Number.isFinite(sensor.Power) && sensor.Power > max ? sensor.Power : max,
+		-Number.POSITIVE_INFINITY,
+	);
 	return {
 		...serverInfo,
 		cpu: serverInfo.state.cpu || 0,
 		gpu: serverInfo.state.gpu || [],
 		temperature: Number.isFinite(maxTemperature) ? maxTemperature : null,
+		power: Number.isFinite(maxPower) ? maxPower : null,
 		process: serverInfo.state.process_count || 0,
 		up: serverInfo.state.net_out_speed / 1024 / 1024 || 0,
 		down: serverInfo.state.net_in_speed / 1024 / 1024 || 0,

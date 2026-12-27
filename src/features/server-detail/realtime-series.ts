@@ -7,6 +7,7 @@ import type {
 	gpuChartData,
 	memChartData,
 	networkChartData,
+	powerChartData,
 	processChartData,
 	temperatureChartData,
 } from "./chart-types";
@@ -18,6 +19,7 @@ export type RealtimeSeries = {
 	disk: diskChartData[];
 	process: processChartData[];
 	temperature: temperatureChartData[];
+	power: powerChartData[];
 	network: networkChartData[];
 	connect: connectChartData[];
 };
@@ -48,6 +50,7 @@ export function projectRealtimeSeries(
 		disk: [],
 		process: [],
 		temperature: [],
+		power: [],
 		network: [],
 		connect: [],
 	};
@@ -62,6 +65,7 @@ export function projectRealtimeSeries(
 			disk,
 			process,
 			temperature,
+			power,
 			up,
 			down,
 			tcp,
@@ -71,6 +75,7 @@ export function projectRealtimeSeries(
 		series.cpu.push({ timeStamp, cpu });
 		if (temperature !== null)
 			series.temperature.push({ timeStamp, temperature });
+		if (power !== null) series.power.push({ timeStamp, power });
 		gpu.forEach((value, index) => {
 			if (!Number.isFinite(value)) return;
 			series.gpu[index] ??= [];

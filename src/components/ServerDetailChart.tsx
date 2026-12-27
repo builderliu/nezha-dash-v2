@@ -10,6 +10,7 @@ import { GpuChart } from "@/features/server-detail/GpuChart";
 import { MemChart } from "@/features/server-detail/MemChart";
 import { NetworkChart } from "@/features/server-detail/NetworkChart";
 import { PeriodSelector } from "@/features/server-detail/PeriodSelector";
+import { PowerChart } from "@/features/server-detail/PowerChart";
 import { ProcessChart } from "@/features/server-detail/ProcessChart";
 import { projectRealtimeSeries } from "@/features/server-detail/realtime-series";
 import { TemperatureChart } from "@/features/server-detail/TemperatureChart";
@@ -177,6 +178,21 @@ export default function ServerDetailChart({
 						resetKey={chartResetKey}
 					>
 						<TemperatureChart
+							now={nezhaWsData.now}
+							data={server}
+							series={series}
+							period={selectedPeriod}
+						/>
+					</LocalErrorBoundary>
+				)}
+				{(server.state.powers?.length ?? 0) > 0 && (
+					<LocalErrorBoundary
+						title={t("serverDetail.power", {
+							defaultValue: "Power",
+						})}
+						resetKey={chartResetKey}
+					>
+						<PowerChart
 							now={nezhaWsData.now}
 							data={server}
 							series={series}
