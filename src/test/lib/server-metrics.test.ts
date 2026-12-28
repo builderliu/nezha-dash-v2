@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { restoreServerPublicNotes } from "@/lib/public-note-cache";
-import { selectServerMetrics } from "@/lib/server-metrics";
+import { selectServerMetrics, sumPowerSensors } from "@/lib/server-metrics";
 import { formatNezhaInfo, handlePublicNote } from "@/lib/utils";
 import { createServer } from "@/test/fixtures";
 
@@ -95,5 +95,30 @@ describe("pure server metrics", () => {
 		expect(handlePublicNote(43, "")).toBe("");
 		expect(handlePublicNote(42, "replacement")).toBe("replacement");
 		expect(handlePublicNote(42, "")).toBe("replacement");
+	});
+
+	it("sums independent power sensors without double-counting CPU domains", () => {
+		expect(
+			sumPowerSensors([
+				{ Name: "CPU Cores", Power: 23.9 },
+				{ Name: "CPU Package", Power: 54.5 },
+				{ Name: "CPU Memory", Power: 0 },
+				{ Name: "GPU Package", Power: 12.5 },
+			]),
+		).toBe(67);
+		expect(
+			sumPowerSensors([
+				{ Name: "CPU Package", Power: 12.6 },
+				{ Name: "CPU Platform", Power: 27.8 },
+				{ Name: "GPU Package", Power: 5.1 },
+			]),
+		).toBeCloseTo(32.9);
+		expect(
+			sumPowerSensors([
+				{ Name: "CPU Cores", Power: 10 },
+				{ Name: "CPU Memory", Power: 2 },
+			]),
+		).toBe(12);
+		expect(sumPowerSensors([])).toBe(0);
 	});
 });

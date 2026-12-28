@@ -115,7 +115,7 @@ describe("projectRealtimeSeries", () => {
 			{ timeStamp: "2", temperature: 98.25 },
 		]);
 	});
-	it("projects the highest sensor power when present", () => {
+	it("projects the deduplicated sum of independent power sensors", () => {
 		const server = createServer({
 			id: 7,
 			state: {
@@ -123,6 +123,7 @@ describe("projectRealtimeSeries", () => {
 					{ Name: "CPU Cores", Power: 23.9 },
 					{ Name: "CPU Package", Power: 54.5 },
 					{ Name: "CPU Memory", Power: 0 },
+					{ Name: "GPU Package", Power: 12.5 },
 				],
 			},
 		});
@@ -131,7 +132,7 @@ describe("projectRealtimeSeries", () => {
 			{ now: 2, servers: [server] },
 			7,
 		);
-		expect(series.power).toEqual([{ timeStamp: "2", power: 54.5 }]);
+		expect(series.power).toEqual([{ timeStamp: "2", power: 67 }]);
 	});
 	it("handles empty history and missing GPU samples without fabricating points", () => {
 		expect(projectRealtimeSeries([], null, 7)).toEqual({

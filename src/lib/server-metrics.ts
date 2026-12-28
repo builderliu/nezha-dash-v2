@@ -1,6 +1,36 @@
 import dayjs from "dayjs";
 import type { NezhaServer } from "@/types/nezha-api";
 
+/** Sums independent power sensors without double-counting overlapping RAPL domains. */
+export function sumPowerSensors(powers: { Name: string; Power: number }[]) {
+	let cpuPackage = 0;
+	let cpuPlatform = 0;
+	let cpuCores = 0;
+	let cpuMemory = 0;
+	let others = 0;
+	for (const sensor of powers) {
+		if (!Number.isFinite(sensor.Power) || sensor.Power <= 0) continue;
+		switch (sensor.Name) {
+			case "CPU Package":
+				cpuPackage = Math.max(cpuPackage, sensor.Power);
+				break;
+			case "CPU Platform":
+				cpuPlatform = Math.max(cpuPlatform, sensor.Power);
+				break;
+			case "CPU Cores":
+				cpuCores = Math.max(cpuCores, sensor.Power);
+				break;
+			case "CPU Memory":
+				cpuMemory = Math.max(cpuMemory, sensor.Power);
+				break;
+			default:
+				others += sensor.Power;
+		}
+	}
+	const cpuMain = Math.max(cpuPackage, cpuPlatform);
+	return (cpuMain > 0 ? cpuMain : cpuCores + cpuMemory) + others;
+}
+
 /** Pure snapshot projection. Never reads or writes the public-note cache. */
 export function selectServerMetrics(now: number, serverInfo: NezhaServer) {
 	const lastActiveTime = serverInfo.last_active.startsWith("000")
@@ -14,18 +44,14 @@ export function selectServerMetrics(now: number, serverInfo: NezhaServer) {
 				: max,
 		-Number.POSITIVE_INFINITY,
 	);
-	// Dashboard TSDB stores the highest sensor power reported by the agent.
-	const maxPower = (serverInfo.state.powers ?? []).reduce(
-		(max, sensor) =>
-			Number.isFinite(sensor.Power) && sensor.Power > max ? sensor.Power : max,
-		-Number.POSITIVE_INFINITY,
-	);
+	// Dashboard TSDB stores the deduplicated sum of independent power sensors.
+	const totalPower = sumPowerSensors(serverInfo.state.powers ?? []);
 	return {
 		...serverInfo,
 		cpu: serverInfo.state.cpu || 0,
 		gpu: serverInfo.state.gpu || [],
 		temperature: Number.isFinite(maxTemperature) ? maxTemperature : null,
-		power: Number.isFinite(maxPower) ? maxPower : null,
+		power: totalPower > 0 ? totalPower : null,
 		process: serverInfo.state.process_count || 0,
 		up: serverInfo.state.net_out_speed / 1024 / 1024 || 0,
 		down: serverInfo.state.net_in_speed / 1024 / 1024 || 0,

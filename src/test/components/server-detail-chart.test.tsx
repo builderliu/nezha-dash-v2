@@ -560,6 +560,7 @@ describe("ServerDetailChart", () => {
 		payload.servers[0].state.powers = [
 			{ Name: "CPU Cores", Power: 23.9 },
 			{ Name: "CPU Package", Power: 54.5 },
+			{ Name: "GPU Package", Power: 12.5 },
 		];
 		Object.defineProperty(document, "cookie", {
 			configurable: true,
@@ -574,10 +575,10 @@ describe("ServerDetailChart", () => {
 		renderWithQuery(<ServerDetailChart server_id="7" />);
 
 		expect(screen.getByText("serverDetail.power")).toBeInTheDocument();
-		expect(screen.getByText("54.5 W")).toBeInTheDocument();
+		expect(screen.getByText("67.0 W")).toBeInTheDocument();
 		expect(chartSeries("power").slice(-1)[0]).toEqual({
 			timeStamp: String(payload.now),
-			power: 54.5,
+			power: 67,
 		});
 
 		await user.click(screen.getByText("serverDetailChart.period1d"));
